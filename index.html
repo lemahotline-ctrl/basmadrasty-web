@@ -17,6 +17,8 @@
   <base href="/">
 
   <meta charset="UTF-8">
+  <meta name="color-scheme" content="light">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="A bilingual school transport app for families and school teams.">
 
@@ -33,6 +35,54 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body style="margin: 0; background: #FFF9E6;">
+  <div id="boot" dir="rtl" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:sans-serif;color:#0B4F55;text-align:center;padding:24px;background:#FFF9E6;z-index:0">
+    <div id="boot-spin" style="width:44px;height:44px;border:5px solid #CCFBF1;border-top-color:#00796B;border-radius:50%;animation:bspin 0.9s linear infinite"></div>
+    <div style="font-size:20px;font-weight:700">باص مدرستي</div>
+    <div id="boot-msg" style="display:none;max-width:320px;line-height:1.6;font-size:15px">
+      <p style="margin:0 0 12px">التطبيق أخد وقت في التحميل. اضغط الزر لمسح الذاكرة المؤقتة وإعادة المحاولة.<br><span dir="ltr">Taking too long to load. Tap to clear the cache and retry.</span></p>
+      <button id="boot-retry" style="background:#00796B;color:#fff;border:0;border-radius:12px;padding:12px 22px;font-size:16px;font-weight:700">إعادة المحاولة / Retry</button>
+    </div>
+  </div>
+  <style>@keyframes bspin{to{transform:rotate(360deg)}}</style>
+  <script>
+    (function () {
+      var boot = document.getElementById('boot');
+      var done = false;
+      function hide() { if (done) return; done = true; if (boot) boot.style.display = 'none'; }
+      window.addEventListener('flutter-first-frame', hide);
+      var timer = setInterval(function () {
+        if (document.querySelector('flt-glass-pane')) { clearInterval(timer); setTimeout(hide, 600); }
+      }, 300);
+      setTimeout(function () {
+        if (done) return;
+        document.getElementById('boot-msg').style.display = 'block';
+        document.getElementById('boot-spin').style.display = 'none';
+      }, 12000);
+      function clearAll() {
+        var jobs = [];
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+          jobs.push(navigator.serviceWorker.getRegistrations().then(function (r) {
+            return Promise.all(r.map(function (x) { return x.unregister(); }));
+          }));
+        }
+        if (window.caches && caches.keys) {
+          jobs.push(caches.keys().then(function (k) {
+            return Promise.all(k.map(function (x) { return caches.delete(x); }));
+          }));
+        }
+        return Promise.all(jobs).catch(function () {});
+      }
+      document.getElementById('boot-retry').addEventListener('click', function () {
+        clearAll().then(function () {
+          location.replace(location.pathname + '?r=' + Date.now());
+        });
+      });
+      window.addEventListener('error', function () {
+        document.getElementById('boot-msg').style.display = 'block';
+        document.getElementById('boot-spin').style.display = 'none';
+      });
+    })();
+  </script>
   <script src="flutter_bootstrap.js?release=1.0.0-42" async></script>
 </body>
 </html>

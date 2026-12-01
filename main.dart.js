@@ -36904,7 +36904,7 @@ A.b_M.prototype={
 $1(a){var s=A.fW().b
 if(s==null)s=null
 else{s=s.canvasKitBaseUrl
-if(s==null)s=null}return(s==null?"https://www.gstatic.com/flutter-canvaskit/cf56914b326edb0ccb123ffdc60f00060bd513fa/":s)+a},
+if(s==null)s=null}return(s==null?"canvaskit/":s)+a},
 $S:48}
 A.ahP.prototype={
 eA(){B.d.aC(this.a.a.save())},
